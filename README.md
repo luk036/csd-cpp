@@ -28,6 +28,10 @@ The library contains several functions, each with a specific role:
 
 5. to_csdnnz_i: This function is a variation of to_csd_i that allows you to specify the maximum number of non-zero digits in the result.
 
+6. to_decimal_using_pow: A deprecated reference implementation of `to_decimal` that scales the fractional part with a single `pow()` call. It is kept for comparison and benchmarking.
+
+7. generate_csd_multiplier / generate_csd_multipliers (in `csd/csd_multiplier.hpp`): Generate synthesizable Verilog for CSD constant multipliers, with LCSRe and cross-CSE hardware sharing.
+
 The library fulfills its intended function through a sequence of mathematical operations and logical tests. In order to effect a conversion from decimal to CSD, the system employs the use of powers of 2 in order to ascertain which of the three symbols (+, -, or 0) is to be used at each position within the CSD string. The algorithm then performs repeated divisions of the input number by two and compares the result to specific thresholds to determine the appropriate symbol to use.
 
 In order to perform the conversion from CSD to decimal, the algorithm proceeds by multiplying the running total by 2 and then adding, subtracting, or performing no further action based on the value of the symbol in the CSD string. This is done for each symbol in the string, where the symbol values are +, -, or 0. A distinct logic is employed for the integral and fractional parts, respectively.
@@ -67,13 +71,22 @@ system. Its options mirror the CMake switches.
 
 ```bash
 xmake f -m release -y                  # configure
-xmake -y                              # build library + tests + CLIs
+xmake -y                              # build library + tests + CLIs + examples
 xmake test -v                         # run the doctest suite
 xmake f -m release -y --benchmarks=y  # also build bench_csd / check_verilog / test_switch
 xmake install -o staging              # install library + CMake package files
 ```
 
-Useful options: `--tests=n`, `--benchmarks=y`, `--standalone=n`.
+Useful options: `--tests=n`, `--benchmarks=y`, `--standalone=n`, `--examples=n`.
+
+The two Python demos are ported as C++ examples. Each prints its analysis,
+writes synthesizable Verilog, and simulates it with Icarus Verilog when
+`iverilog`/`vvp` are on the `PATH`:
+
+```bash
+xmake run example_temperature_c_to_f [output-dir]
+xmake run example_gaussian_blur_csd [output-dir]
+```
 
 ### Adjust the template to your needs
 

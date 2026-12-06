@@ -15,6 +15,8 @@
 /// GPL2
 #pragma once
 
+#include <cmath>      // for pow
+#include <cstddef>    // for size_t
 #include <stdexcept>  // for invalid_argument
 #include <string>     // for basic_string, operator==, operator<<
 
@@ -274,6 +276,71 @@ namespace csd {
                     throw std::invalid_argument("Fractional part work with 0, +, and - only");
             }
             scale /= 2;
+        }
+        return decimal_value;
+    }
+
+    /**
+     * @brief Convert a CSD string to a decimal number using pow()
+     *
+     * This is the reference implementation kept for comparison with the
+     * shift-based @ref to_decimal() conversion. It has the same result but is
+     * slower because the fractional part is scaled with a single
+     * <tt>pow(2.0, n)</tt> call instead of repeated halving.
+     *
+     * @deprecated Use to_decimal() instead. This function is retained to mirror
+     *             the original pycsd interface and to benchmark the two
+     *             conversion strategies.
+     *
+     * Original author: Harnesser
+     * <https://sourceforge.net/projects/pycsd/>
+     * License: GPL2
+     *
+     * Example:
+     * @code
+     * to_decimal_using_pow("+00-00.+") returns 28.5
+     * to_decimal_using_pow("0.-")       returns -0.5
+     * @endcode
+     *
+     * @f[
+     *     v = \frac{1}{2^{f}}\sum_{i} s_i 2^{i}, \quad s_i \in \{-1, 0, 1\}
+     * @f]
+     *
+     * @param[in] csd Pointer to a null-terminated CSD string containing only
+     *                '0', '+', '-', and an optional '.' character.
+     *
+     * @return The decimal value of the CSD string.
+     *
+     * @throws std::invalid_argument If the string contains an invalid character.
+     *
+     * @see to_decimal() for the faster shift-based implementation
+     */
+    inline auto to_decimal_using_pow(const char* csd) -> double {
+        auto decimal_value = 0.0;
+        std::size_t location = 0;  // Tracks position after the decimal point
+        std::size_t pos = 0;
+        for (; csd[pos] != '\0'; ++pos) {
+            switch (csd[pos]) {
+                case '0':
+                    decimal_value *= 2.0;  // Shift left (multiply by 2)
+                    break;
+                case '+':
+                    decimal_value = decimal_value * 2.0 + 1.0;  // Shift left and add 1
+                    break;
+                case '-':
+                    decimal_value = decimal_value * 2.0 - 1.0;  // Shift left and subtract 1
+                    break;
+                case '.':
+                    location = pos + 1;  // Mark decimal point position
+                    break;
+                default:
+                    throw std::invalid_argument("Work with 0, +, -, and . only");
+            }
+        }
+        if (location != 0) {
+            // Adjust for the fractional part by dividing by the appropriate
+            // power of 2
+            decimal_value /= std::pow(2.0, static_cast<double>(pos - location));
         }
         return decimal_value;
     }

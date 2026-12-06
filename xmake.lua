@@ -28,6 +28,12 @@ option("standalone")
     set_description("Build the standalone examples")
 option_end()
 
+option("examples")
+    set_default(true)
+    set_showmenu(true)
+    set_description("Build the C++ ports of the Python examples")
+option_end()
+
 -- Coverage is gcov-based (GCC/Clang). MSVC has no gcov runtime, so warn instead
 -- of silently pretending the build is instrumented.
 if is_mode("coverage") and is_plat("windows") then
@@ -128,4 +134,18 @@ if has_config("standalone") then
         add_deps("CsdLogger")
         add_files("standalone/source/main_with_spdlog.cpp")
         add_packages("cxxopts", "spdlog")
+end
+
+if has_config("examples") then
+    target("example_temperature_c_to_f")
+        set_kind("binary")
+        add_deps("Csd")
+        add_files("examples/temperature_c_to_f.cpp")
+        add_includedirs("examples")
+
+    target("example_gaussian_blur_csd")
+        set_kind("binary")
+        add_deps("Csd")
+        add_files("examples/gaussian_blur_csd.cpp")
+        add_includedirs("examples")
 end

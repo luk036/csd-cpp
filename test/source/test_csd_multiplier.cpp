@@ -245,6 +245,26 @@ TEST_CASE("csd_multipliers all zero coefficient") {
 // Shared validator error messages
 // ---------------------------------------------------------------------------
 
+TEST_CASE("validate_csd accepts valid strings") {
+    CHECK_NOTHROW(validate_csd("+0-", 2));
+    CHECK_NOTHROW(validate_csd("0", 0));
+}
+
+TEST_CASE("validate_csd rejects length mismatch") {
+    auto const msg = error_message_of([] { validate_csd("+0-", 3); });
+    CHECK(msg.find("doesn't match max_power") != std::string::npos);
+}
+
+TEST_CASE("validate_csd rejects invalid chars") {
+    auto const msg = error_message_of([] { validate_csd("1+0", 2); });
+    CHECK(msg.find("can only contain") != std::string::npos);
+}
+
+TEST_CASE("validate_csd appends context") {
+    auto const msg = error_message_of([] { validate_csd("1+0", 2, "for coefficient 'h0'"); });
+    CHECK(msg.find("for coefficient 'h0'") != std::string::npos);
+}
+
 TEST_CASE("csd_multiplier invalid chars reports format rule") {
     auto const msg = error_message_of([] { generate_csd_multiplier("123", 8, 2); });
     CHECK(msg.find("can only contain") != std::string::npos);

@@ -23,6 +23,11 @@ int main() {
             auto result = csd::to_decimal_i("+00-00");
             ankerl::nanobench::doNotOptimizeAway(result);
         });
+
+        bench.run("to_decimal_using_pow('+00-00')", [&] {
+            auto result = csd::to_decimal_using_pow("+00-00");
+            ankerl::nanobench::doNotOptimizeAway(result);
+        });
     }
 
     // Medium operations (50-200ns)

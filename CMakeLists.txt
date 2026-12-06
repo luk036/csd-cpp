@@ -33,6 +33,7 @@ endfunction()
 option(CSD_BUILD_TESTS "Build tests" ON)
 option(CSD_BUILD_BENCHMARKS "Build benchmarks" OFF)
 option(CSD_BUILD_STANDALONE "Build standalone executable" ON)
+option(CSD_BUILD_EXAMPLES "Build the C++ ports of the Python examples" ON)
 option(CSD_BUILD_DOCS "Build Doxygen documentation" OFF)
 option(CSD_ENABLE_CLANG_TIDY "Enable clang-tidy analysis" OFF)
 option(CSD_ENABLE_COVERAGE "Enable coverage reporting" OFF)
@@ -185,6 +186,20 @@ if(CSD_BUILD_STANDALONE)
   target_include_directories(CsdStandalone SYSTEM PRIVATE ${CXXOPTS_INCLUDE_DIRS})
   target_link_libraries(CsdStandalone PRIVATE Csd::Csd cxxopts::cxxopts ${SPECIFIC_LIBS})
   target_enable_warnings(CsdStandalone)
+endif()
+
+# ---------------------------------------------------------------------------
+# Examples (C++ ports of the Python demos)
+# ---------------------------------------------------------------------------
+
+if(CSD_BUILD_EXAMPLES)
+  foreach(CSD_EXAMPLE temperature_c_to_f gaussian_blur_csd)
+    add_executable(example_${CSD_EXAMPLE} examples/${CSD_EXAMPLE}.cpp)
+    set_target_properties(example_${CSD_EXAMPLE} PROPERTIES CXX_STANDARD 17)
+    target_include_directories(example_${CSD_EXAMPLE} PRIVATE examples)
+    target_link_libraries(example_${CSD_EXAMPLE} PRIVATE Csd::Csd)
+    target_enable_warnings(example_${CSD_EXAMPLE})
+  endforeach()
 endif()
 
 # ---------------------------------------------------------------------------

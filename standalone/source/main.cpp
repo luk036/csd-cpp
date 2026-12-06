@@ -33,7 +33,7 @@ auto main(int argc, char** argv) -> int {
     ("c,to_csd", "Convert to CSD with places", cxxopts::value(decimal)->default_value("-1.0e100"))
     ("f,to_csdnnz", "Convert to CSD with number of non-zeros", cxxopts::value(decimal2)->default_value("-1.0e100"))
     ("p,place", "Number of places", cxxopts::value(places)->default_value("4"))
-    ("z,nnz", "Number of non-zeros", cxxopts::value(nnz)->default_value("3"))
+    ("z,nnz", "Number of non-zeros", cxxopts::value(nnz)->default_value("4"))
   ;
     // clang-format on
 
@@ -45,7 +45,7 @@ auto main(int argc, char** argv) -> int {
     }
 
     if (result["version"].as<bool>()) {
-        std::cout << "Csd, version " << "1.0.0\n";
+        std::cout << "Csd, version " << "1.1.7\n";
         return 0;
     }
 

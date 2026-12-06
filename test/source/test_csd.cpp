@@ -118,6 +118,27 @@ TEST_CASE("test to_decimal_using_switch single char") {
     CHECK_EQ(to_decimal_using_switch("0"), 0.0);
 }
 
+TEST_CASE("test to_decimal_using_pow") {
+    CHECK_EQ(to_decimal_using_pow("+00-00.+"), 28.5);
+    CHECK_EQ(to_decimal_using_pow("0.-"), -0.5);
+    CHECK_EQ(to_decimal_using_pow("0"), 0.0);
+    CHECK_EQ(to_decimal_using_pow("0.0"), 0.0);
+    CHECK_EQ(to_decimal_using_pow("0.+"), 0.5);
+    CHECK_EQ(to_decimal_using_pow("+"), 1.0);
+    CHECK_EQ(to_decimal_using_pow("-"), -1.0);
+    CHECK_THROWS(to_decimal_using_pow("+00-00.+X00+"));
+    CHECK_THROWS(to_decimal_using_pow("+00XXX-00.+00+"));
+}
+
+TEST_CASE("to_decimal_using_pow matches to_decimal") {
+    // Both conversion strategies must agree, including the fractional part
+    // and negative values.
+    for (auto const* csd :
+         {"+00-00.+", "-00+00.-0", "0.-", "0.0", "-0.0", "+0.-", "+0+00000", "-0-000+0"}) {
+        CHECK_EQ(to_decimal_using_pow(csd), to_decimal(csd));
+    }
+}
+
 TEST_CASE("test to_decimal with negative CSD strings") {
     CHECK_EQ(to_decimal("-00+00"), -28.0);
     CHECK_EQ(to_decimal("-0-"), -5.0);

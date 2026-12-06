@@ -136,6 +136,19 @@ TEST_CASE("Property-based test: to_decimal handles valid strings correctly") {
     });
 }
 
+TEST_CASE("Property-based test: to_decimal_using_pow handles valid strings") {
+    rc::check("to_decimal_using_pow matches to_decimal on generated CSD", []() {
+        auto value = *rc::gen::inRange(-100, 100);
+        auto places = static_cast<int>(*rc::gen::inRange(0, 6));
+
+        auto csd_str = to_csd(value, places);
+        auto result = to_decimal_using_pow(csd_str.c_str());
+
+        RC_ASSERT(result == to_decimal(csd_str.c_str()));
+        RC_ASSERT(std::abs(result - value) < std::pow(0.5, places));
+    });
+}
+
 TEST_CASE("Property-based test: to_csd with zero places produces minimal decimal part") {
     rc::check("to_csd with places=0 produces representation with minimal decimal digits", []() {
         auto value = *rc::gen::inRange(-100, 100);
