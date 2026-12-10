@@ -40,7 +40,7 @@ namespace csd {
         // One-time initialization of file logger
         static const auto logger = make_file_logger();
 
-        spdlog::info("Csd message: {}", message);
+        spdlog::info("Csd message: " + message);
     }
 
 }  // namespace csd
